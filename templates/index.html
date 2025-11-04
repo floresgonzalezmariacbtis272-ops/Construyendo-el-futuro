@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ titulo }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container">
+    <a class="navbar-brand" href="/">{{ titulo }}</a>
+    <div>
+      <a class="btn btn-success" href="{{ url_for('create') }}">+ Nuevo proyecto</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <h2>Proyectos comunitarios</h2>
+  <p class="lead">Transformar la gestión de residuos en un hábito fácil, gratificante y comunitario.</p>
+
+  <div class="row">
+    {% for p in proyectos %}
+      <div class="col-md-4">
+        <div class="card proyecto-card mb-3">
+          {% if p.imagen %}
+            <img src="{{ p.imagen }}" class="card-img-top" alt="{{ p.titulo }}">
+          {% else %}
+            <img src="{{ url_for('static', filename='img/img1.jpg') }}" class="card-img-top" alt="imagen por defecto">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title">{{ p.titulo }}</h5>
+            <p class="card-text">{{ p.descripcion | truncate(120) }}</p>
+            <p><small class="text-muted">{{ p.categoria }}</small></p>
+            <a href="{{ url_for('edit', id=p._id) }}" class="btn btn-primary btn-sm">Editar</a>
+
+            <form method="post" action="{{ url_for('delete', id=p._id) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este proyecto?');">
+              <button class="btn btn-outline-danger btn-sm">Eliminar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p>No hay proyectos todavía. Sé el primero en crear uno.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
